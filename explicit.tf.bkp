@@ -1,0 +1,12 @@
+resource "aws_s3_bucket" "explicit-tf" {
+  bucket = "explicit001" # Replace with your unique bucket name
+}
+
+resource "aws_instance" "explicit-ec2" {
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  depends_on             = [aws_s3_bucket.explicit-tf]
+  tags                   = var.tags
+}

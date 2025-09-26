@@ -1,0 +1,102 @@
+resource "aws_instance" "local-ec2" {
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  provisioner "local-exec" {
+    command = "echo server ip: ${self.private_ip} > ip.txt"
+
+  }
+  tags = var.tags
+
+}
+
+resource "aws_instance" "local-ec2-1" {
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  provisioner "local-exec" {
+    command = "echo server ip: ${self.private_ip} > ip.txt"
+
+  }
+  tags = var.tags
+
+}
+
+data "aws_key_pair" "mykey" {
+  key_name = "terraform-kp"
+}
+
+
+resource "aws_instance" "remote-ec2" {
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  key_name               = data.aws_key_pair.mykey.key_name
+  provisioner "remote-exec" {
+    inline = [
+      "sudo yum install httpd -y",
+      "mkdir /home/ec2-user/terraform",
+      "sudo systemctl start httpd",
+      "sudo systemctl enable httpd"
+    ]
+
+    connection {
+      type        = "ssh"
+      host        = self.public_ip
+      user        = "ec2-user"
+      private_key = file("C:/Users/User/OneDrive/Desktop/Terraform/terraform-kp.pem")
+    }
+
+  }
+  tags = var.tags
+
+}
+
+
+resource "aws_instance" "remote-ec2-3" {
+  ami                    = var.ami_id
+  instance_type          = "t3.micro"
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  key_name               = data.aws_key_pair.mykey.key_name
+  provisioner "remote-exec" {
+    inline = [
+      "sudo yum install httpd -y",
+      "mkdir /home/ec2-user/terraform",
+      "sudo systemctl start httpd",
+      "sudo systemctl enable httpd"
+    ]
+
+    connection {
+      type        = "ssh"
+      host        = self.public_ip
+      user        = "ec2-user"
+      private_key = file("C:/Users/User/OneDrive/Desktop/Terraform/terraform-kp.pem")
+    }
+
+  }
+  tags = var.tags
+
+}
+
+resource "aws_instance" "remote-ec2-4" {
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  vpc_security_group_ids = [data.aws_security_group.manual.id]
+  iam_instance_profile   = data.aws_iam_role.example.name
+  key_name               = data.aws_key_pair.mykey.key_name
+  provisioner "file" {
+    source      = "C:/Users/User/OneDrive/Desktop/Terraform/sample-file-provision.txt"
+    destination = "/home/ec2-user/sample-file-provision.txt"
+
+    connection {
+      type        = "ssh"
+      host        = self.public_ip
+      user        = "ec2-user"
+      private_key = file("C:/Users/User/OneDrive/Desktop/Terraform/terraform-kp.pem")
+    }
+  }
+}

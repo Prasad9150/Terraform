@@ -1,0 +1,75 @@
+Types of Variables
+Primitive Types (String, Bool and Number)
+String = any char like password, ssh and everything, string mention in ""
+Boolean = Defined with bool - True or False
+Number = nums are anything
+
+Complex Types (List,Map,Object,Tuple and Set)
+List = mention [] for multiple values like [abc]
+Map = key values pairs
+Object = Bucket lecture (?)
+Tuple = ?
+Set = ?
+
+Variable Precedence from lowest to highest
+1. variable block (default) - Fixed
+2. environment variable --> mostly use case Docker cmd command --> export TF_VAR_instance_type="t3.small"
+3. terraform.tfvars --> create file terraform.tfvar and define instance_type = "t5.medium"
+4. example.auto.tfvars --> create file dev.auto.tfvars and define instance_type = "t3.medium"
+5. -var-file --> terraform plan -var-file="test-variable.txt"
+6. -var (define in cli) -> terraform plan -var="instance_type=t3.micro"
+
+
+Datasource
+> filter or fetch the existing resources which are created manually. Ex. IAM Role in ec2.tf
+
+Terraform Import
+> manage resources/services in Terraform which are created manually
+> resources only manage with respect to resource block
+
+Step
+1. Write SAME configuration in the resource block
+2. Run terraform import. Ex. terraform import aws_s3_bucket.example ansiblebucket56411
+
+Dependency
+two Types
+1. Implicit = tf auto identify which to create at FIRST. Ex create VPC first and followed by ec2
+2. Explicit = ensure that certain resources created before proceeding to next resources. S3 first and Ec2
+
+Terraform destroy
+Single resource: terraform destroy -target=aws_instance.explicit-ec2 
+Multiple resources: terraform destroy -target=aws_instance.explicit-ec2 -target=aws_s3_bucket.example
+
+Terraform Run specific resource
+terraform apply -target=aws_instance.remote-ec2-3
+
+Provisioner
+3 Types
+1. local-exec = runs operation locally 
+2. remote-exec = runs operation in remote server. Ex, install packages, create dir, configuration (similar like User data script)
+3. file = copy files from local machine to remote machine
+
+How to manage state remotely
+> has current info of infra
+> current state = currently having infra
+ and desire state = whatever mention in config file
+
+> Backends
+1. local = where we are running terraform, state create.
+2. Remote = store in S3, Az blob storage and terraform cloud
+
+Modules and Workspaces
+Workspaces command:
+terraform workspace list
+terraform workspace select default
+
+Modules
+1. VPC,S3,Ec2 and every services
+example
+Folder Structure
+vpc/
+main.tf
+variable.tf
+output.tf
+
+Terraform function
